@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>梧桐里 · 社区论坛小程序 UI 风格提案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+/* ============ 页面基底 ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  background:#e8e4da;color:#231f18;min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(35,31,24,.055) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+::selection{background:#b23a2c;color:#fff}
+
+.g-head{max-width:1280px;margin:0 auto;padding:76px 40px 6px;position:relative;z-index:1}
+.kicker{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.4em;color:#9a917c}
+.g-head h1{
+  font-family:'Noto Serif SC','Songti SC',serif;font-weight:900;
+  font-size:clamp(38px,6vw,74px);line-height:1.12;letter-spacing:.02em;margin:20px 0 16px;
+}
+.g-head h1 em{font-style:normal;position:relative;white-space:nowrap}
+.g-head h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.08em;height:.32em;background:rgba(178,58,44,.18);z-index:-1}
+.g-sub{max-width:660px;color:#6d6656;line-height:2;font-size:13.5px}
+.g-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.g-nav a{
+  font:600 11.5px 'JetBrains Mono',monospace;letter-spacing:.06em;text-decoration:none;
+  color:#231f18;border:1.5px solid #231f18;border-radius:999px;padding:9px 17px;
+  transition:.25s cubic-bezier(.2,.8,.3,1);background:transparent;
+}
+.g-nav a:hover{background:#231f18;color:#e8e4da;transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(35,31,24,.5)}
+.g-nav a b{color:#b23a2c;margin-right:6px}.g-nav a:hover b{color:#ff8a4c}
+
+.gallery{
+  max-width:1280px;margin:0 auto;padding:60px 40px 100px;position:relative;z-index:1;
+  display:grid;gap:88px;
+}
+@media(min-width:1150px){.gallery{grid-template-columns:1fr 1fr;gap:72px 56px}}
+.block{display:flex;flex-direction:column;gap:26px;opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.3,1)}
+.block.in{opacity:1;transform:none}
+
+/* ============ 手机外壳 ============ */
+.device-row{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.phone{flex:none;width:377px}
+.shell{
+  border-radius:58px;background:linear-gradient(160deg,#333338,#0c0c0d 30%);
+  padding:11px;box-shadow:0 44px 80px -32px rgba(20,18,12,.5),0 2px 0 rgba(255,255,255,.08) inset;
+}
+.screen{
+  border-radius:47px;overflow:hidden;position:relative;height:788px;
+  display:flex;flex-direction:column;isolation:isolate;
+}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:108px;height:29px;border-radius:20px;background:#0b0b0c;z-index:60}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none;position:relative}
+.scroll::-webkit-scrollbar{display:none}
+.sb{
+  height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:4px 27px 0;position:relative;z-index:55;font:600 13.5px 'JetBrains Mono',monospace;
+}
+.sb .sb-icons{display:flex;align-items:center;gap:6px}
+
+/* ============ 说明卡 ============ */
+.meta{border-top:2px solid #231f18;padding-top:20px}
+.meta .no{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.34em;color:#b23a2c}
+.meta h2{font-family:'Noto Serif SC',serif;font-weight:900;font-size:27px;margin:10px 0 2px;display:flex;align-items:baseline}
+.meta h2 span{font:600 10.5px 'JetBrains Mono',monospace;color:#9a917c;letter-spacing:.22em;margin-left:12px}
+.meta .desc{font-size:13px;line-height:2;color:#57503f;margin:12px 0 16px;max-width:400px}
+.swatches{display:flex;gap:9px;align-items:center}
+.sw{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(35,31,24,.25);transition:transform .2s}
+.sw:hover{transform:scale(1.25)}
+.fonts{font-size:11px;color:#9a917c;margin-top:12px;letter-spacing:.04em}
+.tagsrow{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.tagsrow i{font-style:normal;font-size:10.5px;border:1px solid #b7af9c;border-radius:999px;padding:4px 11px;color:#6d6656;background:rgba(255,255,255,.35)}
+
+/* =====================================================
+   STYLE 1 · 巷口日报（编辑排版 / 纸感）
+===================================================== */
+.s1{--paper:#f4eee0;--ink:#201c15;--ink2:#746a58;--red:#b23a2c;--rule:rgba(32,28,21,.85);--hair:rgba(32,28,21,.2);
+  background:var(--paper);color:var(--ink);
+  background-image:radial-gradient(rgba(32,28,21,.028) 1px,transparent 1px);background-size:4px 4px;
+  font-family:'Noto Serif SC','Songti SC','STSong',serif;}
+.s1 .sb{color:var(--ink)}
+.s1-mast{padding:20px 22px 0;text-align:center}
+.s1-flag{font-size:9.5px;letter-spacing:.42em;color:var(--ink2);margin-bottom:10px}
+.s1-title{font-size:42px;font-weight:900;letter-spacing:.1em;line-height:1;margin-left:.1em}
+.s1-mastrow{display:flex;align-items:center;gap:12px;margin:12px 0 10px;font-size:9px;letter-spacing:.3em;color:var(--ink2)}
+.s1-mastrow i{flex:1;height:0;border-top:1px solid var(--rule)}
+.s1-date{font-size:10.5px;letter-spacing:.14em;color:var(--ink);border-top:1px solid var(--rule);border-bottom:3px double var(--rule);padding:6px 0 5px}
+.s1-lead{padding:18px 22px 16px;border-bottom:1px solid var(--hair);position:relative}
+.s1-kick{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.24em;color:var(--ink2);margin-bottom:10px}
+.s1-kick span{background:var(--red);color:var(--paper);padding:3px 8px 2px;letter-spacing:.34em;font-weight:700}
+.s1-lead h2{font-size:23px;font-weight:900;line-height:1.45;letter-spacing:.02em}
+.s1-lead p{font-size:12.5px;line-height:2;color:#463f32;margin-top:9px}
+.s1-by{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:10.5px;color:var(--ink2);letter-spacing:.08em}
+.s1-by em{font-style:normal}
+.s1-stamp{
+  position:absolute;top:20px;right:20px;width:58px;height:58px;border-radius:50%;
+  border:2.5px solid var(--red);color:var(--red);display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;letter-spacing:.1em;transform:rotate(-13deg);opacity:.85;
+  box-shadow:0 0 0 1.5px var(--paper) inset,0 0 0 4px var(--red) inset;
+}
+.s1-sech{display:flex;align-items:center;gap:12px;padding:16px 22px 4px;font-size:12px;font-weight:700;letter-spacing:.3em}
+.s1-sech i{flex:1;border-top:1px solid var(--hair)}
+.s1-item{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--hair);padding:15px 22px;cursor:pointer;font-family:inherit;transition:background .25s}
+.s1-item:hover{background:rgba(32,28,21,.035)}
+.s1-ihead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.s1-col{font-size:10px;letter-spacing:.26em;color:var(--red);font-weight:700}
+.s1-no{font:600 9.5px 'JetBrains Mono',monospace;color:var(--ink2);letter-spacing:.12em}
+.s1-item h3{font-size:17.5px;font-weight:800;line-height:1.55}
+.s1-item p{font-size:12px;line-height:1.95;color:#5a5244;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s1-imeta{display:flex;justify-content:space-between;margin-top:9px;font-size:10px;letter-spacing:.12em;color:var(--ink2)}
+.s1-re{font-weight:700;color:var(--ink)}
+.s1-re::before{content:"「 "} .s1-re::after{content:" 」"}
+.s1-ads{margin:18px 22px 24px;border:1.5px solid var(--ink);padding:16px;display:flex;gap:14px;box-shadow:3px 3px 0 var(--paper),4.5px 4.5px 0 var(--ink)}
+.s1-ads .vtitle{writing-mode:vertical-rl;font-size:13px;font-weight:900;letter-spacing:.4em;border-left:1px solid var(--hair);padding-left:10px;color:var(--red)}
+.s1-ads ul{list-style:none;flex:1}
+.s1-ads li{display:flex;align-items:baseline;gap:8px;font-size:11.5px;padding:5.5px 0;letter-spacing:.04em}
+.s1-ads li+li{border-top:1px solid var(--hair)}
+.s1-ads li i{flex:1;border-bottom:1.5px dotted rgba(32,28,21,.4);transform:translateY(-3px)}
+.s1-ads li b{font-weight:700;color:var(--red);font-size:11px;white-space:nowrap}
+.s1-tabs{display:flex;border-top:1px solid var(--rule);background:var(--paper);position:relative;z-index:40;box-shadow:0 -1px 0 var(--rule)}
+.s1-tabs::before{content:"";position:absolute;top:3px;left:0;right:0;border-top:1px solid var(--hair)}
+.s1-tabs a{flex:1;text-align:center;padding:13px 0 15px;font-size:12.5px;letter-spacing:.24em;color:var(--ink2);cursor:pointer;position:relative;transition:.2s}
+.s1-tabs a.on{color:var(--ink);font-weight:900}
+.s1-tabs a.on::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--red)}
+.s1-foot{text-align:center;font-size:9px;letter-spacing:.3em;color:var(--ink2);padding:4px 0 26px}
+
+/* =====================================================
+   STYLE 2 · 夜航（深色荧光 / 实时感）
+===================================================== */
+.s2{--bg:#0c110e;--panel:#131a15;--line:rgba(214,255,74,.13);--hair:rgba(233,240,230,.08);
+  --ink:#e9f0e6;--mut:#7f8f81;--neon:#d6ff4a;--mint:#5ee8c5;--org:#ff9e5e;
+  background:radial-gradient(130% 70% at 50% -10%,#15211a 0%,var(--bg) 62%);color:var(--ink);
+  font-family:'Noto Sans SC','PingFang SC',sans-serif;}
+.s2 .sb{color:var(--ink)}
+.s2-head{padding:16px 20px 14px}
+.s2-live{display:flex;align-items:center;gap:8px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--mint)}
+.s2-live .pulse{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:pls 1.6s ease-in-out infinite}
+@keyframes pls{50%{opacity:.35;box-shadow:0 0 2px var(--neon)}}
+.s2-live .now{margin-left:auto;color:var(--mut)}
+.s2-head h1{font-size:33px;font-weight:900;letter-spacing:.02em;margin-top:12px;line-height:1.2}
+.s2-head h1 span{color:var(--neon);text-shadow:0 0 22px rgba(214,255,74,.45)}
+.s2-sub{font:400 10.5px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.1em;margin-top:8px}
+.s2-stats{display:flex;gap:8px;margin:14px 20px 0}
+.s2-stat{flex:1;background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:11px 12px 9px}
+.s2-stat b{display:block;font:700 19px 'JetBrains Mono',monospace;color:var(--neon)}
+.s2-stat.m b{color:var(--mint)}.s2-stat.o b{color:var(--org)}
+.s2-stat i{font-style:normal;font-size:9.5px;color:var(--mut);letter-spacing:.16em}
+.s2-ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(214,255,74,.03);margin-top:16px}
+.s2-track{display:flex;width:max-content;animation:mq 24s linear infinite}
+.s2-half{display:flex}
+.s2-half span{padding:9px 20px;font:600 10px 'JetBrains Mono',monospace;color:var(--mint);letter-spacing:.08em;white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
+.s2-chips{display:flex;gap:8px;padding:14px 20px 4px;overflow-x:auto;scrollbar-width:none}
+.s2-chips::-webkit-scrollbar{display:none}
+.s2-chips span{flex:none;font:600 11px 'JetBrains Mono',monospace;color:var(--mut);border:1px solid var(--hair);border-radius:999px;padding:7px 13px;cursor:pointer;transition:.2s;letter-spacing:.04em}
+.s2-chips span.on{color:#0c110e;background:var(--neon);border-color:var(--neon);box-shadow:0 0 16px rgba(214,255,74,.35)}
+.s2-feed{padding:12px 16px 26px;display:flex;flex-direction:column;gap:12px}
+.s2-card{background:var(--panel);border:1px solid var(--hair);border-radius:18px;padding:15px 16px 13px;transition:transform .25s,border-color .25s}
+.s2-card:hover{transform:translateY(-2px);border-color:rgba(214,255,74,.3)}
+.s2-card.hot{border-color:rgba(214,255,74,.4);box-shadow:0 0 28px -8px rgba(214,255,74,.28)}
+.s2-chead{display:flex;align-items:center;gap:10px}
+.s2-av{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#0c110e;flex:none}
+.s2-chead .who b{font-size:13.5px;display:block}
+.s2-chead .who i{font-style:normal;font:400 9.5px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.06em}
+.s2-tag{margin-left:auto;font:700 9.5px 'JetBrains Mono',monospace;letter-spacing:.12em;padding:4px 9px;border-radius:8px;flex:none}
+.s2-tag.urg{background:var(--neon);color:#0c110e;box-shadow:0 0 14px rgba(214,255,74,.4)}
+.s2-tag.help{background:rgba(94,232,197,.14);color:var(--mint);border:1px solid rgba(94,232,197,.35)}
+.s2-tag.buy{background:rgba(255,158,94,.13);color:var(--org);border:1px solid rgba(255,158,94,.35)}
+.s2-tag.team{background:rgba(214,255,74,.1);color:var(--neon);border:1px solid rgba(214,255,74,.3)}
+.s2-tag.cave{background:var(--hair);color:var(--mut)}
+.s2-card h3{font-size:15.5px;font-weight:700;line-height:1.55;margin:11px 0 5px}
+.s2-card p{font-size:12.5px;line-height:1.85;color:#aebbae}
+.s2-items{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.s2-items i{font-style:normal;font:600 10px 'JetBrains Mono',monospace;color:var(--mint);background:rgba(94,232,197,.09);border:1px solid rgba(94,232,197,.22);border-radius:8px;padding:4px 8px}
+.s2-cfoot{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--hair)}
+.s2-up{display:flex;align-items:center;gap:7px;background:none;border:1px solid rgba(214,255,74,.35);color:var(--neon);border-radius:999px;padding:5px 12px;font:700 11px 'JetBrains Mono',monospace;cursor:pointer;transition:.2s;letter-spacing:.05em}
+.s2-up.on{background:var(--neon);color:#0c110e;box-shadow:0 0 16px rgba(214,255,74,.45)}
+.s2-cfoot .re{font:600 10.5px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.08em}
+.s2-cfoot .re b{color:var(--ink)}
+.s2-join{margin-left:auto;background:none;border:1px solid rgba(94,232,197,.4);color:var(--mint);border-radius:999px;padding:5px 12px;font:700 11px 'JetBrains Mono',monospace;cursor:pointer;transition:.2s}
+.s2-join.on{background:var(--mint);color:#0c110e}
+.s2-tabs{display:flex;align-items:stretch;background:#0a0f0c;border-top:1px solid var(--line);position:relative;z-index:40;height:64px}
+.s2-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--mut);transition:.2s}
+.s2-tabs a b{font-size:12px;font-weight:500;letter-spacing:.1em}
+.s2-tabs a i{font-style:normal;font:600 8px 'JetBrains Mono',monospace;letter-spacing:.22em;opacity:.55}
+.s2-tabs a.on{color:var(--neon)}
+.s2-tabs a.on i{opacity:1}
+.s2-pub{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:var(--neon);color:#0c110e;border:none;font-size:26px;font-weight:400;cursor:pointer;box-shadow:0 0 26px rgba(214,255,74,.55),0 6px 14px rgba(0,0,0,.4);transition:.2s;line-height:1}
+.s2-pub:hover{transform:translateX(-50%) scale(1.08)}
+
+/* =====================================================
+   STYLE 3 · 软糖邻家（奶油 / 圆角 / 治愈）
+===================================================== */
+.s3{--bg:#f6f1e7;--card:#fffdf8;--ink:#3c362e;--mut:#a99f8b;--org:#ff8a4c;--org-soft:#ffe6d6;
+  --grn:#7fa886;--grn-soft:#e3efe1;--yel:#ffcf5c;--blu:#a9cce9;
+  background:var(--bg);color:var(--ink);font-family:'Noto Sans SC','PingFang SC',sans-serif;}
+.s3 .sb{color:var(--ink)}
+.s3-head{padding:14px 22px 4px}
+.s3-hello{display:flex;align-items:flex-start;justify-content:space-between}
+.s3-hello h1{font-family:'ZCOOL KuaiLe','Noto Sans SC',sans-serif;font-size:29px;font-weight:400;letter-spacing:.02em}
+.s3-hello p{font-size:11.5px;color:var(--mut);margin-top:7px;letter-spacing:.06em}
+.s3-moon{width:42px;height:42px;border-radius:50%;background:var(--yel);box-shadow:inset -11px 7px 0 rgba(255,158,94,.55),0 8px 18px -6px rgba(255,207,92,.7);flex:none;margin-top:4px}
+.s3-online{display:flex;align-items:center;gap:10px;margin-top:16px}
+.s3-avs{display:flex}
+.s3-avs i{width:27px;height:27px;border-radius:50%;background:var(--c,#ffd9a0);border:2.5px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-style:normal;font-weight:700;color:#6b5a43}
+.s3-avs i+i{margin-left:-9px}
+.s3-online p{font-size:11px;color:var(--mut)}
+.s3-online b{font-family:'ZCOOL KuaiLe';font-size:15px;color:var(--org);font-weight:400;margin-right:2px}
+.s3-search{display:flex;align-items:center;gap:9px;background:var(--card);border-radius:999px;padding:13px 18px;margin-top:15px;box-shadow:0 10px 24px -12px rgba(60,54,46,.25);cursor:text}
+.s3-search span{font-size:12px;color:var(--mut);letter-spacing:.03em}
+.s3-chips{display:flex;gap:9px;padding:16px 22px 6px;overflow-x:auto;scrollbar-width:none}
+.s3-chips::-webkit-scrollbar{display:none}
+.s3-chips span{flex:none;background:var(--card);color:#8d8371;font-size:12px;font-weight:500;border-radius:999px;padding:9px 16px;cursor:pointer;box-shadow:0 6px 14px -8px rgba(60,54,46,.2);transition:.25s cubic-bezier(.2,.8,.3,1)}
+.s3-chips span.on{background:var(--org);color:#fff;transform:rotate(-2.5deg) scale(1.06);box-shadow:0 10px 20px -8px rgba(255,138,76,.6)}
+.s3-feed{padding:12px 18px 30px;display:flex;flex-direction:column;gap:16px}
+.s3-card{background:var(--card);border-radius:26px;padding:17px 17px 15px;box-shadow:0 16px 36px -20px rgba(60,54,46,.35);transition:transform .25s}
+.s3-card:hover{transform:translateY(-3px)}
+.s3-chead{display:flex;align-items:center;gap:10px}
+.s3-av{width:38px;height:38px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#6b5a43;flex:none}
+.s3-chead .who b{font-size:13.5px;display:block}
+.s3-chead .who i{font-style:normal;font-size:10px;color:var(--mut)}
+.s3-stick{margin-left:auto;font-size:10px;font-weight:700;padding:5px 11px;border-radius:999px;transform:rotate(2deg);flex:none}
+.s3-stick.pet{background:var(--org-soft);color:#d96f35}
+.s3-stick.ty{background:var(--grn-soft);color:#5d8a64}
+.s3-stick.buy{background:#fdf0c8;color:#c29a2e}
+.s3-photo{margin:13px 0 4px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#cfe4f2 0%,#f9ecd2 78%)}
+.s3-photo svg{display:block;width:100%}
+.s3-card h3{font-family:'ZCOOL KuaiLe';font-weight:400;font-size:19px;margin:9px 0 5px;letter-spacing:.02em}
+.s3-card p{font-size:12.5px;line-height:1.9;color:#8d8371}
+.s3-cfoot{display:flex;align-items:center;gap:16px;margin-top:12px}
+.s3-act{display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;color:#c5bba6;font:600 12px 'Noto Sans SC';padding:4px;transition:.2s}
+.s3-act svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.s3-act.like.on{color:var(--org)}
+.s3-act.like.on svg{fill:var(--org);stroke:var(--org);transform:scale(1.25)}
+.s3-cfoot .fwd{margin-left:auto;font-size:10.5px;color:var(--mut)}
+.s3-thermo{display:flex;align-items:center;gap:16px}
+.s3-ringbox{position:relative;width:74px;height:74px;flex:none}
+.s3-ringbox svg{transform:rotate(-90deg)}
+.s3-ringbox b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'ZCOOL KuaiLe';font-size:20px;color:var(--org);font-weight:400}
+.s3-ringbox b i{font-style:normal;font-size:11px;margin-top:-8px}
+.s3-thermo .tinfo p:first-child{font-size:12.5px;font-weight:700;color:var(--ink)}
+.s3-thermo .tinfo p:last-child{font-size:10.5px;color:var(--mut);margin-top:6px;line-height:1.8}
+.s3-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.s3-list i{font-style:normal;font-size:11px;background:#f6efe2;border-radius:12px;padding:6px 11px;color:#8d8371}
+.s3-list i b{color:var(--org);font-weight:700;margin-left:4px}
+.s3-cta{margin-top:13px;display:flex;align-items:center;justify-content:space-between;background:var(--grn-soft);border-radius:16px;padding:10px 14px}
+.s3-cta p{font-size:11px;color:#5d8a64;font-weight:700}
+.s3-cta button{background:var(--org);color:#fff;border:none;border-radius:999px;padding:8px 18px;font:700 12px 'Noto Sans SC';cursor:pointer;box-shadow:0 8px 16px -6px rgba(255,138,76,.6);transition:.2s}
+.s3-cta button.on{background:var(--grn)}
+.s3-tabs{display:flex;align-items:center;background:var(--card);border-radius:999px;margin:-26px 18px 16px;height:70px;box-shadow:0 20px 40px -16px rgba(60,54,46,.45);position:relative;z-index:40;padding:0 8px}
+.s3-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#c5bba6;cursor:pointer;transition:.2s}
+.s3-tabs a i{font-style:normal;font-size:9.5px;letter-spacing:.08em}
+.s3-tabs a.on{color:var(--org)}
+.s3-pub{width:52px;height:52px;border-radius:50%;background:var(--org);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transform:translateY(-16px);box-shadow:0 12px 22px -6px rgba(255,138,76,.65);transition:.2s}
+.s3-pub:hover{transform:translateY(-16px) scale(1.08) rotate(90deg)}
+
+/* =====================================================
+   STYLE 4 · 市井布告栏（国潮复古 / 烟火气）
+===================================================== */
+.s4{--bg:#efe3cb;--paper2:#f8efdc;--ink:#2c241a;--green:#1e4d38;--red:#c13b2a;--gold:#c89b3c;
+  background:var(--bg);color:var(--ink);font-family:'Noto Serif SC','Songti SC',serif;
+  background-image:radial-gradient(rgba(44,36,26,.05) 1px,transparent 1px);background-size:5px 5px;}
+.s4 .sb{color:var(--ink)}
+.s4-stripe{height:9px;background:repeating-linear-gradient(45deg,var(--red) 0 12px,var(--bg) 12px 24px,var(--green) 24px 36px,var(--bg) 36px 48px);flex:none}
+.s4-head{text-align:center;padding:18px 22px 14px;position:relative}
+.s4-xuan{font-size:9.5px;letter-spacing:.5em;color:#7a6c52;margin-bottom:10px}
+.s4-hrow{display:flex;align-items:center;justify-content:center;gap:14px}
+.s4-head h1{font-family:'Ma Shan Zheng',serif;font-size:46px;font-weight:400;color:var(--green);line-height:1.1;text-shadow:2px 2px 0 rgba(30,77,56,.12)}
+.s4-xseal{width:30px;height:30px;background:var(--red);color:#f8efdc;display:flex;align-items:center;justify-content:center;font-family:'Ma Shan Zheng';font-size:19px;transform:rotate(-6deg);box-shadow:2px 2px 0 rgba(44,36,26,.2);border-radius:4px}
+.s4-sub{font-size:10px;letter-spacing:.34em;color:#7a6c52;margin-top:10px}
+.s4-frame{margin:0 20px;border:1.5px solid var(--gold);padding:3px}
+.s4-banner{background:var(--green);color:#efe3cb;padding:13px 16px;display:flex;gap:12px;align-items:center}
+.s4-banner .blab{background:var(--red);color:#f8efdc;font-size:10.5px;font-weight:700;letter-spacing:.2em;padding:5px 8px;flex:none;border-radius:3px}
+.s4-banner p{font-size:11.5px;line-height:1.85;letter-spacing:.06em}
+.s4-sech{display:flex;align-items:center;gap:12px;padding:18px 22px 6px;font-size:12px;font-weight:700;letter-spacing:.4em;color:var(--green)}
+.s4-sech i{flex:1;border-top:1px solid rgba(44,36,26,.25)}
+.s4-feed{padding:8px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.s4-note{background:var(--paper2);border:1px solid rgba(44,36,26,.28);padding:15px 16px 13px;position:relative;box-shadow:2.5px 2.5px 0 rgba(44,36,26,.14);transition:transform .25s}
+.s4-note:hover{transform:translateY(-2px)}
+.s4-note.tl{transform:rotate(-.7deg)}.s4-note.tr{transform:rotate(.6deg)}
+.s4-note.tl:hover{transform:rotate(-.7deg) translateY(-2px)}.s4-note.tr:hover{transform:rotate(.6deg) translateY(-2px)}
+.s4-pin{position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e86a56,var(--red) 60%);box-shadow:0 2px 3px rgba(44,36,26,.35)}
+.s4-pin.g{background:radial-gradient(circle at 35% 30%,#4f8a6b,var(--green) 60%)}
+.s4-nhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.s4-nhead b{font-family:'Ma Shan Zheng';font-weight:400;font-size:21px;color:var(--green);letter-spacing:.06em}
+.s4-seal{width:25px;height:25px;background:var(--red);color:#f8efdc;display:flex;align-items:center;justify-content:center;font-family:'Ma Shan Zheng';font-size:15px;transform:rotate(7deg);border-radius:4px;opacity:.92}
+.s4-seal.gr{background:var(--green);transform:rotate(-6deg)}
+.s4-note p{font-size:12.5px;line-height:2;color:#57492f}
+.s4-nfoot{display:flex;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px dashed rgba(44,36,26,.3);font-size:10px;letter-spacing:.1em;color:#8a7a58}
+.s4-nfoot b{color:var(--red);cursor:pointer;border:1px solid var(--red);padding:2px 8px;border-radius:3px;transition:.2s;font-weight:700}
+.s4-nfoot b.on{background:var(--red);color:#f8efdc}
+.s4-tabs{display:flex;background:var(--green);position:relative;z-index:40}
+.s4-tabs a{flex:1;text-align:center;padding:14px 0 16px;font-size:12.5px;letter-spacing:.3em;color:rgba(239,227,203,.55);cursor:pointer;transition:.2s;position:relative}
+.s4-tabs a.on{color:#f8efdc;font-weight:700}
+.s4-tabs a.on::before{content:"";position:absolute;top:0;left:20%;right:20%;height:3px;background:var(--red)}
+.g-foot{max-width:1280px;margin:0 auto;padding:0 40px 60px;font-size:11px;color:#9a917c;letter-spacing:.06em;position:relative;z-index:1}
+@media(max-width:520px){.g-head,.gallery,.g-foot{padding-left:20px;padding-right:20px}.phone{width:100%}.shell{max-width:377px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<header class="g-head">
+  <p class="kicker">COMMUNITY FORUM MINI-PROGRAM · UI PROPOSALS</p>
+  <h1>四套风格，<em>一个小区</em>。</h1>
+  <p class="g-sub">以虚构小区「梧桐里」为例的社区论坛小程序界面提案：首页信息流原型，全部可滚动、可点击、可切换。四只手机，四种气质——报纸、夜色、奶油、布告栏，没有一只是「大众脸」。</p>
+  <nav class="g-nav">
+    <a href="#s1"><b>01</b>巷口日报</a>
+    <a href="#s2"><b>02</b>夜航 NEON</a>
+    <a href="#s3"><b>03</b>软糖邻家</a>
+    <a href="#s4"><b>04</b>市井布告栏</a>
+  </nav>
+</header>
+
+<main class="gallery">
+
+  <!-- ================= STYLE 1 ================= -->
+  <section class="block" id="s1">
+    <div class="device-row">
+      <div class="phone">
+        <div class="shell"><div class="screen s1">
+          <div class="island"></div>
+          <div class="sb"></div>
+          <div class="scroll">
+            <header class="s1-mast">
+              <p class="s1-flag">梧桐里业主自办 · 邻里平台</p>
+              <h1 class="s1-title">巷口日报</h1>
+              <div class="s1-mastrow"><span>THE ALLEY GAZETTE</span><i></i><span>EST. 2019</span><i></i><span>第 1024 期</span></div>
+              <p class="s1-date">2026年8月20日 星期四 ｜ 晴 34°/26° ｜ 今日邻里互助 17 起</p>
+            </header>
+
+            <article class="s1-lead">
+              <div class="s1-stamp">已核实</div>
+              <div class="s1-kick"><span>头 条</span>街坊议事厅</div>
+              <h2>周六清洗水箱，3 / 5 / 7 栋分时段停水</h2>
+              <p>物业办通知：8月22日（周六）9:00—17:00 对二次供水水箱清洗消毒，三栋楼分时段停水，请提前储水；恢复供水后请先放水两分钟再使用。</p>
+              <div class="s1-by">文 / 物业办 · 王主管<em>12 分钟前</em></div>
+            </article>
+
+            <div class="s1-sech"><i></i>邻 里 广 场<i></i></div>
+
+            <button class="s1-item">
+              <div class="s1-ihead"><span class="s1-col">寻物招领</span><span class="s1-no">№ 0817</span></div>
+              <h3>橘猫「蛋黄」在 7 栋附近走失，家人急寻</h3>
+              <p>戴蓝色项圈，胆小但亲人，喊名字会回应。有线索的邻居烦请留言，酬谢奶茶一杯、人情一份。</p>
+              <div class="s1-imeta"><span>7 栋 · 陈小姐 · 43 分钟前</span><span class="s1-re">议 86</span></div>
+            </button>
+
+            <button class="s1-item">
+              <div class="s1-ihead"><span class="s1-col">楼栋速报</span><span class="s1-no">№ 0816</span></div>
+              <h3>3 栋 2 单元电梯本月第三回故障，老人爬楼难</h3>
+              <p>已报修并联系维保单位。本报将持续跟进，直到给出书面整改时限为止。</p>
+              <div class="s1-imeta"><span>3 栋 · 阿凯 · 1 小时前</span><span class="s1-re">议 46</span></div>
+            </button>
+
+            <button class="s1-item">
+              <div class="s1-ihead"><span class="s1-col">拼单快车</span><span class="s1-no">№ 0815</span></div>
+              <h3>山姆周六发车：瑞士卷、麻薯、烤鸡拼单中</h3>
+              <p>满 10 件发车，每件加 5 元跑腿费，周六下午南门自提。上车请留言楼层。</p>
+              <div class="s1-imeta"><span>12 栋 · 红豆 · 2 小时前</span><span class="s1-re">议 31</span></div>
+            </button>
+
+            <button class="s1-item">
+              <div class="s1-ihead"><span class="s1-col">球场英雄帖</span><span class="s1-no">№ 0814</span></div>
+              <h3>「梧桐杯」3v3 周日下午开打，以栋为队</h3>
+              <p>冠军队奖励：免一个月停车费。现 5 栋、9 栋已报名，其余各栋从速。</p>
+              <div class="s1-imeta"><span>业委会 · 老周 · 3 小时前</span><span class="s1-re">议 58</span></div>
+            </button>
+
+            <section class="s1-ads">
+              <ul>
+                <li><span>早高峰拼车 · 7:40 南门→地铁站</span><i></i><b>余 2 座</b></li>
+                <li><span>收二手儿童平衡车一辆</span><i></i><b>面议</b></li>
+                <li><span>夜跑小分队 · 21:30 北门集合</span><i></i><b>缺 3 人</b></li>
+                <li><span>九成新婴儿车 · 自提</span><i></i><b>¥120</b></li>
+                <li><span>代收快递 · 同单元顺路</span><i></i><b>免费</b></li>
+              </ul>
+              <span class="vtitle">便民启事栏</span>
+            </section>
+            <p class="s1-foot">— 本期完 · 明日再会 —</p>
+          </div>
+          <nav class="s1-tabs" data-tabs>
+            <a class="on">日报</a><a>议事厅</a><a>启事栏</a><a>我的</a>
+          </nav>
+        </div></div>
+      </div>
+
+      <div class="meta">
+        <p class="no">STYLE 01</p>
+        <h2>巷口日报<span>THE GAZETTE</span></h2>
+        <p class="desc">把论坛做成一份「每天出版的社区小报」：刊头、期号、栏目、头条、启事栏一应俱全。信息自带秩序感与公信力，物业通知不再像群消息一样被刷走。适合邻里氛围浓、以通知互助为主的成熟小区。</p>
+        <div class="swatches">
+          <span class="sw" style="background:#f4eee0" title="#f4eee0"></span>
+          <span class="sw" style="background:#201c15" title="#201c15"></span>
+          <span class="sw" style="background:#b23a2c" title="#b23a2c"></span>
+          <span class="sw" style="background:#746a58" title="#746a58"></span>
+        </div>
+        <p class="fonts">Noto Serif SC ／ 全衬线排印 · 双线刊头 · 邮戳认证</p>
+        <div class="tagsrow"><i>编辑排版</i><i>纸感纹理</i><i>栏目化信息</i><i>已核实印章</i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STYLE 2 ================= -->
+  <section class="block" id="s2">
+    <div class="device-row">
+      <div class="phone">
+        <div class="shell"><div class="screen s2">
+          <div class="island"></div>
+          <div class="sb"></div>
+          <div class="scroll">
+            <header class="s2-head">
+              <div class="s2-live"><span class="pulse"></span>LIVE · 213 位邻居在线<span class="now"></span></div>
+              <h1>今夜<span>梧桐里</span></h1>
+              <p class="s2-sub">08.20 THU — 小区不夜话 · 有事喊一嗓</p>
+            </header>
+
+            <div class="s2-stats">
+              <div class="s2-stat"><b>213</b><i>在线邻居</i></div>
+              <div class="s2-stat m"><b>47</b><i>今日新帖</i></div>
+              <div class="s2-stat o"><b>06</b><i>待办求助</i></div>
+            </div>
+
+            <div class="s2-ticker"><div class="s2-track">
+              <div class="s2-half">
+                <span>▸ 巡逻队 21:30 已从南门出发</span><span>▸ 3栋2单元电梯 · 维保中</span><span>▸ 东门快递柜即将满仓</span><span>▸ 明早 7:00 绿化消杀 · 请关窗</span>
+              </div>
+              <div class="s2-half">
+                <span>▸ 巡逻队 21:30 已从南门出发</span><span>▸ 3栋2单元电梯 · 维保中</span><span>▸ 东门快递柜即将满仓</span><span>▸ 明早 7:00 绿化消杀 · 请关窗</span>
+              </div>
+            </div></div>
+
+            <div class="s2-chips" data-chips>
+              <span class="on"># 全部</span><span># 求助</span><span># 拼单</span><span># 闲置</span><span># 组队</span><span># 树洞</span>
+            </div>
+
+            <div class="s2-feed">
+              <article class="s2-card hot">
+                <div class="s2-chead">
+                  <span class="s2-av" style="background:linear-gradient(135deg,#ff9e5e,#ff5e7a)">凯</span>
+                  <div class="who"><b>阿凯</b><i>3栋 · 21:32</i></div>
+                  <span class="s2-tag urg">紧急</span>
+                </div>
+                <h3>2单元电梯又坏了，老人爬 8 楼真吃不消</h3>
+                <p>本月第三次报修。@物业管家 今晚能给个准信吗？维修师傅电话给我，我自己打也行。</p>
+                <div class="s2-cfoot">
+                  <button class="s2-up">▲ 顶 <b>128</b></button>
+                  <span class="re">RE <b>46</b></span>
+                  <span class="re">已同步物业</span>
+                </div>
+              </article>
+
+              <article class="s2-card">
+                <div class="s2-chead">
+                  <span class="s2-av" style="background:linear-gradient(135deg,#5ee8c5,#4aa8ff)">陈</span>
+                  <div class="who"><b>陈大喵</b><i>7栋 · 21:04</i></div>
+                  <span class="s2-tag help">求助</span>
+                </div>
+                <h3>橘猫「蛋黄」走失，看到请喊我</h3>
+                <p>戴蓝色项圈，喊名字会回头。最后出现位置：7栋快递架附近。</p>
+                <div class="s2-cfoot">
+                  <button class="s2-up">▲ 顶 <b>86</b></button>
+                  <span class="re">RE <b>23</b></span>
+                  <span class="re">悬赏 · 奶茶×1</span>
+                </div>
+              </article>
+
+              <article class="s2-card">
+                <div class="s2-chead">
+                  <span class="s2-av" style="background:linear-gradient(135deg,#d6ff4a,#5ee8c5)">豆</span>
+                  <div class="who"><b>红豆</b><i>12栋 · 20:47</i></div>
+                  <span class="s2-tag buy">拼单</span>
+                </div>
+                <h3>山姆周六发车，满 10 件就走</h3>
+                <div class="s2-items"><i>瑞士卷 ¥59.8</i><i>麻薯 ¥39.8</i><i>烤鸡 ¥39.8</i><i>青柠汁 ¥49.9</i></div>
+                <div class="s2-cfoot">
+                  <span class="re">已拼 <b>8/10</b></span>
+                  <span class="re">跑腿费 ¥5/件</span>
+                  <button class="s2-join">+ 上车</button>
+                </div>
+              </article>
+
+              <article class="s2-card">
+                <div class="s2-chead">
+                  <span class="s2-av" style="background:linear-gradient(135deg,#c99bff,#ff9e5e)">风</span>
+                  <div class="who"><b>夜风</b><i>9栋 · 20:15</i></div>
+                  <span class="s2-tag team">组队</span>
+                </div>
+                <h3>夜跑小分队 · 21:30 北门集合</h3>
+                <p>绕小区三圈约 4km，配速 6'30"，跑完一起拉伸，新人友好。</p>
+                <div class="s2-cfoot">
+                  <button class="s2-up">▲ 顶 <b>34</b></button>
+                  <span class="re">RE <b>12</b></span>
+                  <button class="s2-join">+ 加入</button>
+                </div>
+              </article>
+
+              <article class="s2-card">
+                <div class="s2-chead">
+                  <span class="s2-av" style="background:linear-gradient(135deg,#8fb996,#5ee8c5)">502</span>
+                  <div class="who"><b>不想署名</b><i>5栋 · 19:58</i></div>
+                  <span class="s2-tag cave">树洞</span>
+                </div>
+                <h3>谢谢昨晚帮我收快递的邻居</h3>
+                <p>下大雨，快递被搬进了楼道还垫了纸板。不知道你是谁，但人间值得。</p>
+                <div class="s2-cfoot">
+                  <button class="s2-up">▲ 顶 <b>210</b></button>
+                  <span class="re">RE <b>57</b></span>
+                </div>
+              </article>
+            </div>
+          </div>
+          <nav class="s2-tabs" data-tabs>
+            <button class="s2-pub">+</button>
+            <a class="on"><b>广场</b><i>FEED</i></a>
+            <a><b>楼栋</b><i>BLDG</i></a>
+            <a style="visibility:hidden"><b>·</b><i>·</i></a>
+            <a><b>消息</b><i>MSG</i></a>
+            <a><b>我的</b><i>ME</i></a>
+          </nav>
+        </div></div>
+      </div>
+
+      <div class="meta">
+        <p class="no">STYLE 02</p>
+        <h2>夜航<span>NEON NIGHT</span></h2>
+        <p class="desc">年轻人的小区夜生活：在线人数、实时巡逻跑马灯、会发光的「顶」。把「此时此刻有人和你一起醒着」做成核心体验，求助帖自带紧迫感。适合租户多、年轻人为主的公寓型小区。</p>
+        <div class="swatches">
+          <span class="sw" style="background:#0c110e" title="#0c110e"></span>
+          <span class="sw" style="background:#d6ff4a" title="#d6ff4a"></span>
+          <span class="sw" style="background:#5ee8c5" title="#5ee8c5"></span>
+          <span class="sw" style="background:#ff9e5e" title="#ff9e5e"></span>
+        </div>
+        <p class="fonts">Noto Sans SC ＋ JetBrains Mono ／ 荧光描边 · 数据看板 · 实时跑马灯</p>
+        <div class="tagsrow"><i>深色模式</i><i>LIVE 在线感</i><i>霓虹发光</i><i>等宽数字</i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STYLE 3 ================= -->
+  <section class="block" id="s3">
+    <div class="device-row">
+      <div class="phone">
+        <div class="shell"><div class="screen s3">
+          <div class="island"></div>
+          <div class="sb"></div>
+          <div class="scroll">
+            <header class="s3-head">
+              <div class="s3-hello">
+                <div>
+                  <h1>晚上好呀，邻居</h1>
+                  <p>今天的小区也很热闹呢</p>
+                </div>
+                <span class="s3-moon"></span>
+              </div>
+              <div class="s3-online">
+                <span class="s3-avs"><i style="--c:#ffb3c7">王</i><i style="--c:#ffd9a0">李</i><i style="--c:#b5dcc9">张</i><i style="--c:#c3c6f0">刘</i></span>
+                <p><b>213</b> 位邻居正在逛</p>
+              </div>
+              <label class="s3-search">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="#a99f8b" stroke-width="1.8"/><path d="M11.2 11.2 14.5 14.5" stroke="#a99f8b" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>搜一搜：快递 / 拼车 / 蛋黄</span>
+              </label>
+            </header>
+
+            <div class="s3-chips" data-chips>
+              <span class="on">推荐</span><span>互助</span><span>拼单</span><span>闲置</span><span>萌宠</span><span>吐槽大会</span>
+            </div>
+
+            <div class="s3-feed">
+              <article class="s3-card">
+                <div class="s3-chead">
+                  <span class="s3-av" style="background:#ffd9c7">陈</span>
+                  <div class="who"><b>陈大喵</b><i>7栋 · 43 分钟前</i></div>
+                  <span class="s3-stick pet"># 萌宠</span>
+                </div>
+                <div class="s3-photo">
+                  <svg viewBox="0 0 320 130">
+                    <circle cx="44" cy="30" r="16" fill="#ffcf5c"/>
+                    <circle cx="44" cy="30" r="22" fill="#ffcf5c" opacity=".25"/>
+                    <path d="M0 108 Q50 92 105 102 T 320 98 V130 H0 Z" fill="#cfe6c9"/>
+                    <path d="M0 116 Q70 106 140 113 T 320 110 V130 H0 Z" fill="#b5dcc9"/>
+                    <g fill="#6b4f3a">
+                      <ellipse cx="168" cy="94" rx="24" ry="20"/>
+                      <circle cx="168" cy="62" r="16"/>
+                      <path d="M156 52 149 36 164 46Z"/><path d="M180 52 187 36 172 46Z"/>
+                      <path d="M190 100 Q212 94 208 72 Q220 90 200 106Z"/>
+                    </g>
+                    <circle cx="163" cy="60" r="1.8" fill="#f6f1e7"/><circle cx="173" cy="60" r="1.8" fill="#f6f1e7"/>
+                  </svg>
+                </div>
+                <h3>我家蛋黄走丢啦，求扩散！</h3>
+                <p>橘猫，戴蓝色项圈，喊名字会回头。找到请喝奶茶，大杯的！</p>
+                <div class="s3-cfoot">
+                  <button class="s3-act like"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3.5 15.6 2 10.8C.8 7 3.6 4 6.9 4c2.2 0 4 1.3 5.1 3.1C13.1 5.3 14.9 4 17.1 4c3.3 0 6.1 3 4.9 6.8-1.5 4.8-10 9.7-10 9.7Z"/></svg><b>86</b></button>
+                  <button class="s3-act"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><b>23</b></button>
+                  <span class="fwd">已转发 12 次</span>
+                </div>
+              </article>
+
+              <article class="s3-card s3-thermo">
+                <div class="s3-ringbox">
+                  <svg width="74" height="74" viewBox="0 0 74 74">
+                    <circle cx="37" cy="37" r="30" fill="none" stroke="#f0e7d5" stroke-width="8"/>
+                    <circle cx="37" cy="37" r="30" fill="none" stroke="#ff8a4c" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="26.4"/>
+                  </svg>
+                  <b>86<i>°</i></b>
+                </div>
+                <div class="tinfo">
+                  <p>本周 7 栋 · 互助指数</p>
+                  <p>代收快递 6 次 · 顺手倒垃圾 3 次 · 借出扳手 1 把，邻里温度持续上升中</p>
+                </div>
+              </article>
+
+              <article class="s3-card">
+                <div class="s3-chead">
+                  <span class="s3-av" style="background:#fbe3a8">豆</span>
+                  <div class="who"><b>红豆</b><i>12栋 · 2 小时前</i></div>
+                  <span class="s3-stick buy"># 拼单</span>
+                </div>
+                <h3>山姆周六发车，一起拼呀</h3>
+                <div class="s3-list"><i>瑞士卷<b>¥59.8</b></i><i>麻薯<b>¥39.8</b></i><i>烤鸡<b>¥39.8</b></i><i>青柠汁<b>¥49.9</b></i></div>
+                <div class="s3-cta">
+                  <p>已拼 8 / 10 件 · 周六南门自提</p>
+                  <button>+ 上车</button>
+                </div>
+              </article>
+
+              <article class="s3-card">
+                <div class="s3-chead">
+                  <span class="s3-av" style="background:#c9e4d0">502</span>
+                  <div class="who"><b>不想署名</b><i>5栋 · 3 小时前</i></div>
+                  <span class="s3-stick ty"># 夸夸</span>
+                </div>
+                <h3>谢谢你，502 的邻居</h3>
+                <p>昨晚下大雨，帮我把快递收进楼道还垫了张纸板。不知道你是谁，祝你天天开心。</p>
+                <div class="s3-cfoot">
+                  <button class="s3-act like"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3.5 15.6 2 10.8C.8 7 3.6 4 6.9 4c2.2 0 4 1.3 5.1 3.1C13.1 5.3 14.9 4 17.1 4c3.3 0 6.1 3 4.9 6.8-1.5 4.8-10 9.7-10 9.7Z"/></svg><b>210</b></button>
+                  <button class="s3-act"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><b>57</b></button>
+                  <span class="fwd">已被夸 34 次</span>
+                </div>
+              </article>
+            </div>
+          </div>
+          <nav class="s3-tabs" data-tabs>
+            <a class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V20a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 20Z"/></svg><i>首页</i></a>
+            <a><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3.5 15.6 2 10.8C.8 7 3.6 4 6.9 4c2.2 0 4 1.3 5.1 3.1C13.1 5.3 14.9 4 17.1 4c3.3 0 6.1 3 4.9 6.8-1.5 4.8-10 9.7-10 9.7Z"/></svg><i>互助</i></a>
+            <a><button class="s3-pub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></a>
+            <a><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><i>消息</i></a>
+            <a><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" stroke-linecap="round"/></svg><i>我的</i></a>
+          </nav>
+        </div></div>
+      </div>
+
+      <div class="meta">
+        <p class="no">STYLE 03</p>
+        <h2>软糖邻家<span>SOFT NEIGHBOR</span></h2>
+        <p class="desc">治愈系邻里社区：奶油底色、大圆角、贴纸标签和一枚「互助温度计」。弱化论坛的公共广场感，强调「被帮助」的情绪价值，让阿姨和年轻人都愿意开口求助。适合家庭住户多的温馨型小区。</p>
+        <div class="swatches">
+          <span class="sw" style="background:#f6f1e7" title="#f6f1e7"></span>
+          <span class="sw" style="background:#ff8a4c" title="#ff8a4c"></span>
+          <span class="sw" style="background:#8fb996" title="#8fb996"></span>
+          <span class="sw" style="background:#ffcf5c" title="#ffcf5c"></span>
+        </div>
+        <p class="fonts">ZCOOL KuaiLe ＋ Noto Sans SC ／ 贴纸标签 · 柔和投影 · 手绘插画</p>
+        <div class="tagsrow"><i>奶油色系</i><i>情绪价值</i><i>互助指数</i><i>浮动胶囊导航</i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STYLE 4 ================= -->
+  <section class="block" id="s4">
+    <div class="device-row">
+      <div class="phone">
+        <div class="shell"><div class="screen s4">
+          <div class="island"></div>
+          <div class="sb"></div>
+          <div class="s4-stripe"></div>
+          <div class="scroll">
+            <header class="s4-head">
+              <p class="s4-xuan">梧桐里居委会 · 邻里一家亲</p>
+              <div class="s4-hrow"><h1>布告栏</h1><span class="s4-xseal">宣</span></div>
+              <p class="s4-sub">互通有无 · 公元二〇二六年 捌月</p>
+            </header>
+
+            <div class="s4-frame"><div class="s4-banner">
+              <span class="blab">重要通知</span>
+              <p>八月廿二日（周六）清洗水箱，叁 / 伍 / 柒栋分时段停水，望各户提前储水。</p>
+            </div></div>
+
+            <div class="s4-sech"><i></i>今 日 布 告<i></i></div>
+
+            <div class="s4-feed">
+              <article class="s4-note tl">
+                <i class="s4-pin"></i>
+                <div class="s4-nhead"><b>寻猫启事</b><span class="s4-seal">急</span></div>
+                <p>橘猫「蛋黄」于柒栋附近走失，颈戴蓝色项圈，性温顺。拾到或有线索者请至传达室，必有酬谢。</p>
+                <div class="s4-nfoot"><span>柒栋 · 陈氏 ｜ 43 分钟前</span><b>回音 86</b></div>
+              </article>
+
+              <article class="s4-note tr">
+                <i class="s4-pin g"></i>
+                <div class="s4-nhead"><b>电梯报修</b><span class="s4-seal gr">修</span></div>
+                <p>叁栋贰单元电梯本月第三回故障，家中老人上下不便。已报维保，盼速修之，众邻可在此跟进。</p>
+                <div class="s4-nfoot"><span>叁栋 · 凯 ｜ 1 小时前</span><b>回音 46</b></div>
+              </article>
+
+              <article class="s4-note tl">
+                <i class="s4-pin"></i>
+                <div class="s4-nhead"><b>拼车搭伙</b><span class="s4-seal gr">拼</span></div>
+                <p>早高峰柒点肆拾分，南门出发至地铁站，顺路捎带，余贰座。长期固定者优先。</p>
+                <div class="s4-nfoot"><span>玖栋 · 老赵 ｜ 2 小时前</span><b>回音 18</b></div>
+              </article>
+
+              <article class="s4-note tr">
+                <i class="s4-pin g"></i>
+                <div class="s4-nhead"><b>闲置转让</b><span class="s4-seal">让</span></div>
+                <p>婴儿车九成新，娃大了用不上，壹佰贰拾元自提。另赠全新隔尿垫两包。</p>
+                <div class="s4-nfoot"><span>伍栋 · 小满妈 ｜ 3 小时前</span><b>回音 25</b></div>
+              </article>
+
+              <article class="s4-note tl">
+                <i class="s4-pin"></i>
+                <div class="s4-nhead"><b>梧桐杯球赛</b><span class="s4-seal gr">赛</span></div>
+                <p>周日下午 3v3，以栋为队。冠军免一月停车费，贰楼茶室报名，从速。</p>
+                <div class="s4-nfoot"><span>业委会 · 老周 ｜ 4 小时前</span><b>回音 58</b></div>
+              </article>
+            </div>
+          </div>
+          <nav class="s4-tabs" data-tabs>
+            <a class="on">布告</a><a>议事</a><a>托付</a><a>吾家</a>
+          </nav>
+          <div class="s4-stripe"></div>
+        </div></div>
+      </div>
+
+      <div class="meta">
+        <p class="no">STYLE 04</p>
+        <h2>市井布告栏<span>RETRO BOARD</span></h2>
+        <p class="desc">把单元门口那块软木布告栏搬进手机：图钉、印章、邮局绿与朱红，告示用半文半白的口吻写出来，自带人情味与烟火气。年长业主零门槛上手，年轻人看了也觉得有味道。适合单位大院、老社区与回迁小区。</p>
+        <div class="swatches">
+          <span class="sw" style="background:#efe3cb" title="#efe3cb"></span>
+          <span class="sw" style="background:#1e4d38" title="#1e4d38"></span>
+          <span class="sw" style="background:#c13b2a" title="#c13b2a"></span>
+          <span class="sw" style="background:#c89b3c" title="#c89b3c"></span>
+        </div>
+        <p class="fonts">Ma Shan Zheng ＋ Noto Serif SC ／ 手写招牌 · 朱红印章 · 图钉布告</p>
+        <div class="tagsrow"><i>国潮复古</i><i>布告栏隐喻</i><i>印章状态</i><i>邮局配色</i></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="g-foot">
+  <p>注：头像、插画与图形均为 CSS / SVG 绘制，开发时可无损替换为真实图片位 · 四只原型均支持滚动与点击交互 · 梧桐里社区论坛 UI 提案 · 2026.08</p>
+</footer>
+
+<script>
+/* 状态栏：实时时间 + 信号/电池图标 */
+(function(){
+  var sig='<svg width="16" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx=".8" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx=".8" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx=".8" fill="currentColor"/></svg>';
+  var wifi='<svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M8 10.6a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Z" fill="currentColor"/><path d="M4.8 7.1a4.6 4.6 0 0 1 6.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.1 4.5a8.4 8.4 0 0 1 11.8 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var bat='<svg width="24" height="12" viewBox="0 0 25 12"><rect x=".6" y=".6" width="20.6" height="10.8" rx="3.4" stroke="currentColor" opacity=".45" fill="none"/><rect x="2.3" y="2.3" width="14.5" height="7.4" rx="1.8" fill="currentColor"/><path d="M23.3 4v4a2.1 2.1 0 0 0 0-4Z" fill="currentColor" opacity=".45"/></svg>';
+  function t(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  document.querySelectorAll('.sb').forEach(function(sb){
+    sb.innerHTML='<span class="sb-time">'+t()+'</span><span class="sb-icons">'+sig+wifi+bat+'</span>';
+  });
+  var now=document.querySelector('.s2-live .now'); if(now) now.textContent=t();
+  setInterval(function(){
+    document.querySelectorAll('.sb-time').forEach(function(e){e.textContent=t();});
+    if(now) now.textContent=t();
+  },20000);
+})();
+
+/* Tab 与频道切换 */
+document.querySelectorAll('[data-tabs]').forEach(function(bar){
+  bar.querySelectorAll('a').forEach(function(a){
+    if(a.style.visibility==='hidden')return;
+    a.addEventListener('click',function(){
+      bar.querySelectorAll('a').forEach(function(x){x.classList.remove('on');});
+      a.classList.add('on');
+    });
+  });
+});
+document.querySelectorAll('[data-chips]').forEach(function(row){
+  row.querySelectorAll('span').forEach(function(c){
+    c.addEventListener('click',function(){
+      row.querySelectorAll('span').forEach(function(x){x.classList.remove('on');});
+      c.classList.add('on');
+    });
+  });
+});
+
+/* 计数按钮：顶 / 点赞 / 回音 / 上车 */
+document.querySelectorAll('.s2-up,.s3-act.like,.s4-nfoot b').forEach(function(btn){
+  var b=btn.querySelector('b'); if(!b) return;
+  var base=parseInt(b.textContent,10)||0;
+  btn.addEventListener('click',function(){
+    btn.classList.toggle('on');
+    b.textContent=base+(btn.classList.contains('on')?1:0);
+  });
+});
+document.querySelectorAll('.s2-join,.s3-cta button').forEach(function(btn){
+  var label=btn.textContent;
+  btn.addEventListener('click',function(){
+    btn.classList.toggle('on');
+    btn.textContent=btn.classList.contains('on')?'✓ 已加入':label;
+  });
+});
+
+/* 入场动画 */
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+},{threshold:.08});
+document.querySelectorAll('.block').forEach(function(b){io.observe(b);});
+</script>
+</body>
+</html>
