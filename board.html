@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>市井布告栏 · 完整交互原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Ma+Shan+Zheng&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Noto Serif SC','Songti SC','STSong',serif;
+  background:#22392e;color:#efe3cb;min-height:100vh;
+  background-image:radial-gradient(rgba(239,227,203,.05) 1px,transparent 1px);background-size:22px 22px;
+  display:flex;align-items:center;justify-content:center;gap:64px;padding:40px;flex-wrap:wrap;
+}
+::selection{background:#c13b2a;color:#fff}
+
+.brief{max-width:300px}
+.brief .no{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.34em;color:#e0a03c}
+.brief h1{font-family:'Ma Shan Zheng',serif;font-weight:400;font-size:40px;margin:12px 0 4px}
+.brief h1 span{font:600 10px 'JetBrains Mono',monospace;color:#8fa496;letter-spacing:.2em;margin-left:10px}
+.brief .desc{font-size:12.5px;line-height:2;color:#b9c9b2;margin:14px 0 18px;font-family:'Noto Sans SC',sans-serif}
+.brief ul{list-style:none;font-size:11.5px;line-height:2.2;color:#b9c9b2;font-family:'Noto Sans SC',sans-serif}
+.brief ul b{color:#efe3cb}
+.brief ul li::before{content:"◆ ";color:#c13b2a;font-size:9px}
+.brief .back{display:inline-block;margin-top:20px;font:600 11px 'JetBrains Mono',monospace;color:#efe3cb;text-decoration:none;border:1.5px solid #efe3cb;border-radius:999px;padding:8px 16px;transition:.25s}
+.brief .back:hover{background:#efe3cb;color:#22392e}
+
+.phone{flex:none;width:377px}
+.shell{border-radius:58px;background:linear-gradient(160deg,#333338,#0c0c0d 30%);padding:11px;box-shadow:0 44px 80px -32px rgba(0,0,0,.65),0 2px 0 rgba(255,255,255,.08) inset}
+.screen{border-radius:47px;overflow:hidden;position:relative;height:788px;isolation:isolate;background:#efe3cb;
+  background-image:radial-gradient(rgba(44,36,26,.05) 1px,transparent 1px);background-size:5px 5px;color:#2c241a}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:108px;height:29px;border-radius:20px;background:#0b0b0c;z-index:90}
+.sb{position:absolute;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:4px 27px 0;z-index:80;font:600 13.5px 'JetBrains Mono',monospace;color:#2c241a;pointer-events:none}
+.sb .sb-icons{display:flex;align-items:center;gap:6px}
+.stripe{position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(45deg,#c13b2a 0 12px,#efe3cb 12px 24px,#1e4d38 24px 36px,#efe3cb 36px 48px);z-index:45}
+.stripe.top{top:48px}.stripe.bot{bottom:0}
+
+.view{position:absolute;inset:0;padding:57px 0 9px;overflow-y:auto;scrollbar-width:none;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .3s,transform .3s}
+.view::-webkit-scrollbar{display:none}
+.view.on{opacity:1;pointer-events:auto;transform:none}
+.view.detail{z-index:40;background:#efe3cb;background-image:radial-gradient(rgba(44,36,26,.05) 1px,transparent 1px);background-size:5px 5px;transform:translateX(60px)}
+.view.detail.on{transform:none}
+
+/* 布告首页 */
+.head{text-align:center;padding:16px 22px 12px;position:relative}
+.xuan{font-size:9.5px;letter-spacing:.5em;color:#7a6c52;margin-bottom:10px}
+.hrow{display:flex;align-items:center;justify-content:center;gap:14px}
+.head h1{font-family:'Ma Shan Zheng',serif;font-size:44px;font-weight:400;color:#1e4d38;line-height:1.1;text-shadow:2px 2px 0 rgba(30,77,56,.12)}
+.xseal{width:30px;height:30px;background:#c13b2a;color:#f8efdc;display:flex;align-items:center;justify-content:center;font-family:'Ma Shan Zheng';font-size:19px;transform:rotate(-6deg);box-shadow:2px 2px 0 rgba(44,36,26,.2);border-radius:4px}
+.sub{font-size:10px;letter-spacing:.34em;color:#7a6c52;margin-top:10px}
+.frame{margin:0 20px;border:1.5px solid #c89b3c;padding:3px}
+.banner{background:#1e4d38;color:#efe3cb;padding:12px 14px;display:flex;gap:11px;align-items:center;cursor:pointer}
+.banner .blab{background:#c13b2a;color:#f8efdc;font-size:10.5px;font-weight:700;letter-spacing:.2em;padding:5px 8px;flex:none;border-radius:3px}
+.banner p{font-size:11.5px;line-height:1.8;letter-spacing:.05em}
+.sech{display:flex;align-items:center;gap:12px;padding:16px 22px 4px;font-size:12px;font-weight:700;letter-spacing:.4em;color:#1e4d38}
+.sech i{flex:1;border-top:1px solid rgba(44,36,26,.25)}
+.feed{padding:10px 20px 90px;display:flex;flex-direction:column;gap:14px}
+.note{background:#f8efdc;border:1px solid rgba(44,36,26,.28);padding:15px 16px 13px;position:relative;box-shadow:2.5px 2.5px 0 rgba(44,36,26,.14);cursor:pointer;text-align:left;width:100%;font-family:inherit;transition:transform .25s;border-radius:2px}
+.note.tl{transform:rotate(-.7deg)}.note.tr{transform:rotate(.6deg)}
+.note:hover{transform:translateY(-2px)}
+.note.tl:hover{transform:rotate(-.7deg) translateY(-2px)}
+.note.tr:hover{transform:rotate(.6deg) translateY(-2px)}
+.pin{position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e86a56,#c13b2a 60%);box-shadow:0 2px 3px rgba(44,36,26,.35)}
+.pin.g{background:radial-gradient(circle at 35% 30%,#4f8a6b,#1e4d38 60%)}
+.nhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.nhead b{font-family:'Ma Shan Zheng';font-weight:400;font-size:21px;color:#1e4d38;letter-spacing:.06em}
+.seal{width:25px;height:25px;background:#c13b2a;color:#f8efdc;display:flex;align-items:center;justify-content:center;font-family:'Ma Shan Zheng';font-size:15px;transform:rotate(7deg);border-radius:4px;opacity:.92;flex:none}
+.seal.gr{background:#1e4d38;transform:rotate(-6deg)}
+.note p{font-size:12.5px;line-height:2;color:#57492f}
+.nfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:1px dashed rgba(44,36,26,.3);font-size:10px;letter-spacing:.1em;color:#8a7a58}
+.nfoot b{color:#c13b2a;font-weight:700}
+.fresh{position:absolute;top:12px;right:-6px;background:#c13b2a;color:#f8efdc;font-size:9px;letter-spacing:.2em;padding:3px 8px;transform:rotate(3deg);box-shadow:1.5px 1.5px 0 rgba(44,36,26,.2)}
+.foot{text-align:center;font-size:9px;letter-spacing:.3em;color:#8a7a58;padding:6px 0 0}
+
+/* 议事（树洞/讨论） */
+.hall{padding:14px 20px 90px}
+.hall .ph{text-align:center;border:1.5px solid #1e4d38;padding:12px;margin-bottom:16px;box-shadow:2.5px 2.5px 0 rgba(44,36,26,.14);background:#f8efdc}
+.hall .ph h2{font-family:'Ma Shan Zheng';font-weight:400;font-size:26px;color:#1e4d38}
+.hall .ph p{font-size:10px;letter-spacing:.3em;color:#8a7a58;margin-top:6px}
+.ear{display:flex;align-items:baseline;gap:8px;background:#f8efdc;border:1px solid rgba(44,36,26,.28);padding:13px 14px;margin-bottom:12px;cursor:pointer;box-shadow:2px 2px 0 rgba(44,36,26,.12)}
+.ear .ec{flex:none;font-size:9px;letter-spacing:.18em;border:1px solid #1e4d38;color:#1e4d38;padding:2px 7px;border-radius:3px}
+.ear .et{font-size:12.5px;line-height:1.8;color:#3a3020}
+.ear .en{flex:none;margin-left:auto;font-size:10px;color:#c13b2a;white-space:nowrap}
+
+/* 托付（互助任务） */
+.task{padding:14px 20px 90px}
+.task .ph{text-align:center;border:1.5px solid #1e4d38;padding:12px;margin-bottom:16px;box-shadow:2.5px 2.5px 0 rgba(44,36,26,.14);background:#f8efdc}
+.task .ph h2{font-family:'Ma Shan Zheng';font-weight:400;font-size:26px;color:#1e4d38}
+.task .ph p{font-size:10px;letter-spacing:.3em;color:#8a7a58;margin-top:6px}
+.tcard{background:#f8efdc;border:1px solid rgba(44,36,26,.28);padding:14px 15px;margin-bottom:12px;position:relative;box-shadow:2px 2px 0 rgba(44,36,26,.12)}
+.tcard h3{font-family:'Ma Shan Zheng';font-weight:400;font-size:19px;color:#1e4d38}
+.tcard p{font-size:12px;line-height:1.9;color:#57492f;margin-top:5px}
+.tfoot{display:flex;align-items:center;margin-top:11px;padding-top:9px;border-top:1px dashed rgba(44,36,26,.3)}
+.tfoot .rw{font-size:11px;color:#c89b3c;font-weight:700;letter-spacing:.06em}
+.tfoot .tm{font-size:10px;color:#8a7a58;margin-left:9px}
+.ttake{margin-left:auto;border:1.5px solid #1e4d38;background:none;font-family:inherit;color:#1e4d38;font-size:11px;letter-spacing:.18em;padding:6px 14px;cursor:pointer;border-radius:3px;transition:.2s;font-weight:700}
+.ttake.on{background:#1e4d38;color:#f8efdc}
+.tdone{opacity:.55}
+.tdone .ttake{border-color:#8a7a58;color:#8a7a58;background:none;cursor:default}
+
+/* 吾家 */
+.wo{padding:14px 20px 90px}
+.wo-card{border:1.5px solid #1e4d38;background:#f8efdc;padding:18px;text-align:center;box-shadow:3px 3px 0 rgba(44,36,26,.14);position:relative}
+.wo-av{width:62px;height:62px;border-radius:50%;background:#1e4d38;color:#f8efdc;margin:0 auto;display:flex;align-items:center;justify-content:center;font-family:'Ma Shan Zheng';font-size:28px;box-shadow:0 0 0 3px #f8efdc,0 0 0 4.5px #1e4d38}
+.wo-card h3{font-family:'Ma Shan Zheng';font-weight:400;font-size:23px;color:#1e4d38;margin-top:12px}
+.wo-card .wid{font:600 9.5px 'JetBrains Mono',monospace;color:#8a7a58;letter-spacing:.14em;margin-top:5px}
+.wo-seal{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:2px solid #c13b2a;color:#c13b2a;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;transform:rotate(-12deg);box-shadow:0 0 0 1px #f8efdc inset,0 0 0 3px #c13b2a inset;opacity:.85}
+.wo-stats{display:flex;border-top:1px solid rgba(44,36,26,.3);margin-top:15px;padding-top:13px}
+.wo-stats div{flex:1}
+.wo-stats b{display:block;font-size:18px;font-weight:900;color:#1e4d38}
+.wo-stats i{font-style:normal;font-size:9.5px;letter-spacing:.18em;color:#8a7a58}
+.wo-menu{margin-top:18px;background:#f8efdc;border:1px solid rgba(44,36,26,.28)}
+.wo-menu button{display:flex;align-items:center;width:100%;background:none;border:none;border-bottom:1px dashed rgba(44,36,26,.25);padding:13px 14px;font-family:inherit;font-size:12.5px;letter-spacing:.12em;cursor:pointer;color:#2c241a;text-align:left}
+.wo-menu button:last-child{border-bottom:none}
+.wo-menu button em{font-style:normal;margin-left:auto;font-size:10px;color:#8a7a58}
+.wo-menu button .dot{width:6px;height:6px;border-radius:50%;background:#c13b2a;margin-left:8px}
+.couplet{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.couplet span{writing-mode:vertical-rl;font-family:'Ma Shan Zheng';font-size:15px;color:#f8efdc;background:#c13b2a;padding:10px 6px;letter-spacing:.3em;border-radius:3px;box-shadow:2px 2px 0 rgba(44,36,26,.2)}
+
+/* 详情 */
+.dbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 18px;background:rgba(239,227,203,.94);backdrop-filter:blur(6px);border-bottom:1.5px solid #1e4d38}
+.dbar button{background:none;border:none;font-family:inherit;font-size:14px;cursor:pointer;color:#1e4d38;font-weight:700}
+.dbar .dt{font-size:10px;letter-spacing:.28em;color:#8a7a58;margin-left:auto}
+.dnote{margin:18px 20px 0;background:#f8efdc;border:1px solid rgba(44,36,26,.28);padding:20px 18px 15px;position:relative;box-shadow:3px 3px 0 rgba(44,36,26,.14)}
+.dnote .pin{top:-7px}
+.dnote h2{font-family:'Ma Shan Zheng';font-weight:400;font-size:26px;color:#1e4d38;margin:4px 0 4px}
+.dnote .dmeta{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.12em;color:#8a7a58;border-bottom:1px dashed rgba(44,36,26,.3);padding-bottom:10px;margin-bottom:12px}
+.dnote .txt p{font-size:13px;line-height:2.15;color:#3a3020;margin-bottom:12px;text-align:justify}
+.dacts{display:flex;gap:12px;margin-top:14px}
+.dacts button{flex:1;border:1.5px solid #1e4d38;background:none;font-family:inherit;font-weight:700;font-size:12px;letter-spacing:.18em;padding:10px 0;cursor:pointer;transition:.2s;color:#1e4d38;border-radius:3px}
+.dacts button.on{background:#c13b2a;border-color:#c13b2a;color:#f8efdc}
+.echo{margin:22px 20px 0}
+.echo>h4{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:700;letter-spacing:.3em;color:#1e4d38;margin-bottom:10px}
+.echo>h4 i{flex:1;border-top:1px solid rgba(44,36,26,.25)}
+.ecard{background:#f8efdc;border:1px solid rgba(44,36,26,.22);padding:12px 14px;margin-bottom:10px;box-shadow:1.5px 1.5px 0 rgba(44,36,26,.1)}
+.ecard .eh{display:flex;align-items:center;gap:8px}
+.ecard .eav{width:26px;height:26px;border-radius:50%;background:#1e4d38;color:#f8efdc;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'Ma Shan Zheng';flex:none}
+.ecard .eh b{font-size:12px}
+.ecard .eh i{font-style:normal;font-size:9.5px;color:#8a7a58;margin-left:auto}
+.ecard p{font-size:12.5px;line-height:1.95;color:#57492f;margin-top:7px}
+.einput{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 18px 16px;margin-top:16px;background:rgba(239,227,203,.96);backdrop-filter:blur(6px);border-top:1.5px solid #1e4d38}
+.einput input{flex:1;border:1.5px solid rgba(30,77,56,.5);background:#f8efdc;font-family:inherit;font-size:12.5px;padding:10px 14px;outline:none}
+.einput input:focus{border-color:#1e4d38}
+.einput button{border:1.5px solid #1e4d38;background:#1e4d38;color:#f8efdc;font-family:inherit;font-size:12px;letter-spacing:.2em;padding:0 18px;cursor:pointer;border-radius:3px}
+
+/* 张贴抽屉 */
+.sheet{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(30,30,20,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .panel{background:#efe3cb;border-top:3px solid #1e4d38;padding:20px 22px 30px;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.sheet.on .panel{transform:none}
+.panel h3{font-family:'Ma Shan Zheng';font-weight:400;font-size:22px;color:#1e4d38;display:flex;align-items:center;gap:12px}
+.panel h3 i{flex:1;border-top:1px solid rgba(44,36,26,.3)}
+.panel .row{margin-top:14px}
+.panel label{display:block;font-size:10px;letter-spacing:.24em;color:#8a7a58;margin-bottom:7px}
+.panel input,.panel textarea{width:100%;border:1.5px solid rgba(30,77,56,.45);background:#f8efdc;font-family:inherit;font-size:13px;padding:10px 12px;outline:none;resize:none}
+.panel input:focus,.panel textarea:focus{border-color:#1e4d38}
+.panel .cats{display:flex;gap:8px;flex-wrap:wrap}
+.panel .cats span{font-size:10.5px;letter-spacing:.14em;border:1px solid rgba(30,77,56,.5);padding:6px 12px;cursor:pointer;color:#5c6f5f;border-radius:3px}
+.panel .cats span.on{background:#c13b2a;color:#f8efdc;border-color:#c13b2a}
+.panel .acts{display:flex;gap:12px;margin-top:20px}
+.panel .acts button{flex:1;font-family:inherit;font-size:12.5px;letter-spacing:.24em;padding:12px 0;cursor:pointer;border:1.5px solid #1e4d38;background:none;color:#1e4d38;border-radius:3px;font-weight:700}
+.panel .acts .ok{background:#1e4d38;color:#f8efdc}
+.fab{position:absolute;right:18px;bottom:76px;z-index:46;width:56px;height:56px;border-radius:50%;background:#c13b2a;color:#f8efdc;border:none;font-family:'Ma Shan Zheng';font-size:22px;cursor:pointer;box-shadow:0 8px 20px -6px rgba(193,59,42,.7),0 0 0 3px #efe3cb,0 0 0 4.5px #c13b2a;transition:.2s}
+.fab:hover{transform:scale(1.08) rotate(-6deg)}
+.toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#1e4d38;color:#f8efdc;font-size:11.5px;letter-spacing:.14em;padding:10px 20px;z-index:95;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;border-radius:3px}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+.tabs{position:absolute;left:0;right:0;bottom:9px;display:flex;background:#1e4d38;z-index:50}
+.tabs a{flex:1;text-align:center;padding:13px 0 15px;font-size:12.5px;letter-spacing:.3em;color:rgba(239,227,203,.5);cursor:pointer;transition:.2s;position:relative}
+.tabs a.on{color:#f8efdc;font-weight:700}
+.tabs a.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:#c13b2a}
+@media(max-width:820px){body{gap:30px;padding:24px}.brief{max-width:377px}}
+</style>
+</head>
+<body>
+
+<aside class="brief">
+  <p class="no">STYLE 04 · FULL PROTOTYPE</p>
+  <h1>市井布告栏<span>RETRO BOARD</span></h1>
+  <p class="desc">国潮复古风的社区论坛完整原型：布告可点开看详情、写回音；耳语墙吐槽议事；托付可揭榜接单；「吾家」是住户档案。朱红「贴」字按钮随时张贴新布告。</p>
+  <ul>
+    <li><b>布告</b> — 图钉告示信息流 + 重要通知</li>
+    <li><b>议事</b> — 耳语墙，吐槽与建议</li>
+    <li><b>托付</b> — 邻里互助任务，揭榜接单</li>
+    <li><b>吾家</b> — 住户档案 + 对联彩蛋</li>
+  </ul>
+  <a class="back" href="community-forum-styles.html">← 返回风格提案</a>
+</aside>
+
+<div class="phone">
+  <div class="shell"><div class="screen">
+    <div class="island"></div>
+    <div class="sb"></div>
+    <div class="stripe top"></div>
+
+    <!-- 布告 -->
+    <section class="view on" id="v-home">
+      <header class="head">
+        <p class="xuan">梧桐里居委会 · 邻里一家亲</p>
+        <div class="hrow"><h1>布告栏</h1><span class="xseal">宣</span></div>
+        <p class="sub">互通有无 · 公元二〇二六年 捌月</p>
+      </header>
+      <div class="frame"><div class="banner" id="bannerBtn">
+        <span class="blab">重要通知</span>
+        <p>八月廿二日（周六）清洗水箱，叁 / 伍 / 柒栋分时段停水，望各户提前储水。</p>
+      </div></div>
+      <div class="sech"><i></i>今 日 布 告<i></i></div>
+      <div class="feed" id="feed"></div>
+    </section>
+
+    <!-- 议事 -->
+    <section class="view" id="v-hall">
+      <div class="hall">
+        <div class="ph"><h2>耳语墙</h2><p>有话直说 · 不具名亦可 · 居委会每周过目</p></div>
+        <div id="ears"></div>
+      </div>
+    </section>
+
+    <!-- 托付 -->
+    <section class="view" id="v-task">
+      <div class="task">
+        <div class="ph"><h2>托付局</h2><p>邻里相托 · 揭榜为诺 · 事成画押</p></div>
+        <div id="tasks"></div>
+      </div>
+    </section>
+
+    <!-- 吾家 -->
+    <section class="view" id="v-me">
+      <div class="wo">
+        <div class="wo-card">
+          <div class="wo-seal">已<br>认<br>证</div>
+          <div class="wo-av">陈</div>
+          <h3>陈氏 · 柒栋人家</h3>
+          <p class="wid">7栋2单元1102 · 入住肆年 · 门牌 № 0817</p>
+          <div class="wo-stats">
+            <div><b>12</b><i>张贴</i></div>
+            <div><b>86</b><i>回音</i></div>
+            <div><b>34</b><i>人情</i></div>
+          </div>
+        </div>
+        <div class="wo-menu">
+          <button>我家贴的布告<em>12 张</em></button>
+          <button>我揭的托付<em>3 件进行中</em></button>
+          <button>人情往来簿<em>欠 2 · 收 5</em></button>
+          <button>耳语墙留言<span class="dot"></span><em>1 条新回复</em></button>
+          <button>门牌与认证<em>已实名</em></button>
+        </div>
+        <div class="couplet">
+          <span>远亲不如近邻</span>
+          <span>近邻胜似亲人</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 详情 -->
+    <section class="view detail" id="v-detail">
+      <div class="dbar"><button id="backBtn">← 回栏</button><span class="dt" id="dTag">布告 · 详阅</span></div>
+      <div class="dnote">
+        <i class="pin" id="dPin"></i>
+        <div class="nhead"><b style="font-size:15px;font-family:'Noto Serif SC';color:#8a7a58;letter-spacing:.2em" id="dCat"></b><span class="seal" id="dSeal"></span></div>
+        <h2 id="dTitle"></h2>
+        <div class="dmeta"><span id="dWho"></span><span id="dTime"></span></div>
+        <div class="txt" id="dTxt"></div>
+        <div class="dacts">
+          <button id="dUp">顶起来 <span id="dUpN">0</span></button>
+          <button id="dKnow">知道了</button>
+        </div>
+      </div>
+      <div class="echo">
+        <h4><i></i>众 邻 回 音<i></i></h4>
+        <div id="echoList"></div>
+      </div>
+      <div class="einput">
+        <input id="echoIn" placeholder="写句回音……" maxlength="60">
+        <button id="echoSend">回音</button>
+      </div>
+    </section>
+
+    <!-- 张贴抽屉 -->
+    <div class="sheet" id="sheet">
+      <div class="panel">
+        <h3>张贴布告<i></i></h3>
+        <div class="row"><label>布告名目</label>
+          <div class="cats" id="sheetCats">
+            <span class="on" data-c="启事" data-s="急">启事</span><span data-c="转让" data-s="让">转让</span><span data-c="搭伙" data-s="拼">搭伙</span><span data-c="邀约" data-s="邀">邀约</span>
+          </div>
+        </div>
+        <div class="row"><label>题目（六字以内）</label>
+          <input id="sheetTitle" maxlength="8" placeholder="例：寻猫启事">
+        </div>
+        <div class="row"><label>正文</label>
+          <textarea id="sheetTxt" rows="3" maxlength="80" placeholder="例：橘猫走失，戴蓝项圈，拾到者请至传达室，必有酬谢。"></textarea>
+        </div>
+        <div class="acts">
+          <button id="sheetCancel">作罢</button>
+          <button class="ok" id="sheetOk">张贴</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="fab" id="fab">贴</button>
+    <div class="toast" id="toast">已张贴</div>
+
+    <nav class="tabs">
+      <a class="on" data-v="v-home">布告</a>
+      <a data-v="v-hall">议事</a>
+      <a data-v="v-task">托付</a>
+      <a data-v="v-me">吾家</a>
+    </nav>
+    <div class="stripe bot"></div>
+  </div></div>
+</div>
+
+<script>
+var NOTES=[
+ {id:'n1',cat:'重要通知',seal:'告',sealCls:'',title:'停水通知',who:'物业办 · 王主管',time:'今日 09:00',up:216,pin:'',
+  txt:['八月廿二日（周六）九时至十七时，清洗二次供水水箱并消毒。叁栋九至十一时停水，伍栋十一至十三时，柒栋十四至十七时。','请各户提前储水。复水后先放水两分钟再用，短暂浑浊属正常，勿慌。清洗资质已公示于各栋大堂。'],
+  echo:[{n:'叁栋 · 老赵',t:'收到，已储水两桶。',time:'09:20'},{n:'伍栋 · 小满妈',t:'问：可否错峰到晚间？答：不可，消毒需日照。',time:'09:45'}]},
+ {id:'n2',cat:'启事',seal:'急',sealCls:'',title:'寻猫启事',who:'柒栋 · 陈氏',time:'43 分钟前',up:86,pin:'',
+  txt:['橘猫「蛋黄」于柒栋附近走失，颈戴蓝色项圈，性温顺，呼名会应。','拾到或有线索者，请至柒栋贰单元壹壹零贰，或传达室留话。酬谢：奶茶一杯，人情一份。'],
+  echo:[{n:'陆栋 · 夜风',t:'昨夜十点，滑梯处见一橘猫，不知是否。',time:'30 分钟前'},{n:'楼主 · 陈氏',t:'多谢！这就去寻。',time:'26 分钟前'},{n:'玖栋 · 红豆',t:'已转告玖栋各户，盼早归。',time:'11 分钟前'}]},
+ {id:'n3',cat:'报修',seal:'修',sealCls:'gr',title:'电梯报修',who:'叁栋 · 凯',time:'1 小时前',up:128,pin:'g',
+  txt:['叁栋贰单元电梯，本月第三回故障。家中老人上下八楼，实难支撑。','已报维保，明早九时到场。众邻若同受其扰，请在此画押跟进，凑足户数好催物业。'],
+  echo:[{n:'叁栋 · 王阿姨',t:'画押。老伴今日爬六楼，腿疼半日。',time:'52 分钟前'},{n:'物业办 · 王主管',t:'本周内出书面整改方案，请众邻监督。',time:'40 分钟前'}]},
+ {id:'n4',cat:'搭伙',seal:'拼',sealCls:'gr',title:'拼车搭伙',who:'玖栋 · 老赵',time:'2 小时前',up:18,pin:'g',
+  txt:['早高峰柒点肆拾分，南门出发至地铁站，顺路捎带，余贰座。','长期固定者优先，油钱随意，图个热闹。'],
+  echo:[{n:'贰栋 · 桃子',t:'求带！贰栋，天天早八。',time:'1 小时前'}]},
+ {id:'n5',cat:'转让',seal:'让',sealCls:'',title:'闲置转让',who:'伍栋 · 小满妈',time:'3 小时前',up:25,pin:'',
+  txt:['婴儿车九成新，娃大了用不上，壹佰贰拾元自提。','另赠全新隔尿垫两包，要的留言。'],
+  echo:[{n:'肆栋 · 大海',t:'要了，今晚来提。',time:'2 小时前'},{n:'楼主 · 小满妈',t:'好，给你留着。',time:'2 小时前'}]},
+ {id:'n6',cat:'邀约',seal:'赛',sealCls:'gr',title:'梧桐杯球赛',who:'业委会 · 老周',time:'4 小时前',up:58,pin:'g',
+  txt:['周日申时，3v3，以栋为队，每队叁至伍人。','冠军免一月停车费。现伍栋、玖栋已报名，其余各栋从速，贰楼茶室登记。'],
+  echo:[{n:'玖栋 · 阿灿',t:'玖栋卫冕，谁来挑战。',time:'3 小时前'},{n:'叁栋 · 凯',t:'叁栋报名，队长是我。',time:'2 小时前'}]}
+];
+var EARS=[
+ {c:'吐槽',t:'地下车库电动车充电口太少，晚高峰一位难求，望增设。',n:67},
+ {c:'建议',t:'绿化消杀能否改在工作日上午？周末花园全是娃。',n:43},
+ {c:'吐槽',t:'快递柜又爆仓，大件全堆在传达室门口淋雨。',n:38},
+ {c:'建议',t:'宠物进电梯请牵绳，建议轿厢里贴个提示。',n:29},
+ {c:'点赞',t:'昨晚暴雨，门房师傅挨个打电话让挪车，暖心。',n:52}
+];
+var TASKS=[
+ {t:'代收快递',d:'叁栋贰单元，今晚无人，快递两件放门口怕淋雨，求代收一日。',rw:'人情 ×1',tm:'叁栋 · 凯 · 1 小时前',done:false},
+ {t:'顺路捎娃',d:'周六上午少年宫，顺路求捎一名七岁男娃，自家车有安全座椅。',rw:'奶茶 ×1',tm:'伍栋 · 小满妈 · 2 小时前',done:false},
+ {t:'借冲击钻',d:'装个置物架，借冲击钻半日，还时充满电、钻头如新。',rw:'人情 ×1',tm:'拾壹栋 · 桃子 · 3 小时前',done:false},
+ {t:'代喂猫',d:'下周末出差两日，求上门喂猫添水，橘猫一只，甚乖。',rw:'特产 ×1',tm:'柒栋 · 陈氏 · 5 小时前',done:false},
+ {t:'旧书捐赠',d:'儿童绘本四十余本，求帮忙搬至中心凉亭图书角。',rw:'已完成',tm:'玖栋 · 红豆 · 昨日',done:true}
+];
+
+function $(id){return document.getElementById(id)}
+
+/* 状态栏 */
+(function(){
+  var sig='<svg width="16" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx=".8" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx=".8" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx=".8" fill="currentColor"/></svg>';
+  var wifi='<svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M8 10.6a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Z" fill="currentColor"/><path d="M4.8 7.1a4.6 4.6 0 0 1 6.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.1 4.5a8.4 8.4 0 0 1 11.8 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var bat='<svg width="24" height="12" viewBox="0 0 25 12"><rect x=".6" y=".6" width="20.6" height="10.8" rx="3.4" stroke="currentColor" opacity=".45" fill="none"/><rect x="2.3" y="2.3" width="14.5" height="7.4" rx="1.8" fill="currentColor"/><path d="M23.3 4v4a2.1 2.1 0 0 0 0-4Z" fill="currentColor" opacity=".45"/></svg>';
+  var d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  document.querySelector('.sb').innerHTML='<span>'+t+'</span><span class="sb-icons">'+sig+wifi+bat+'</span>';
+})();
+
+/* 布告信息流 */
+var noteSeq=0;
+function makeNote(n,fresh){
+  noteSeq++;
+  var b=document.createElement('button');
+  b.className='note '+(noteSeq%2?'tl':'tr');b.dataset.id=n.id;
+  b.innerHTML='<i class="pin '+n.pin+'"></i>'+(fresh?'<span class="fresh">新帖</span>':'')+
+    '<div class="nhead"><b>'+n.title+'</b><span class="seal '+n.sealCls+'">'+n.seal+'</span></div>'+
+    '<p>'+n.txt[0]+'</p>'+
+    '<div class="nfoot"><span>'+n.who+' ｜ '+n.time+'</span><b>回音 '+n.echo.length+'</b></div>';
+  b.addEventListener('click',function(){openNote(n.id)});
+  return b;
+}
+function renderFeed(){
+  var feed=$('feed');feed.innerHTML='';
+  NOTES.forEach(function(n,i){feed.appendChild(makeNote(n,i===0&&n.fresh))});
+  var f=document.createElement('p');f.className='foot';f.textContent='—— 今日布告毕 · 有事请张贴 ——';
+  feed.appendChild(f);
+}
+renderFeed();
+$('bannerBtn').addEventListener('click',function(){openNote('n1')});
+
+/* 耳语墙 */
+var ears=$('ears');
+EARS.forEach(function(e){
+  var d=document.createElement('div');d.className='ear';
+  d.innerHTML='<span class="ec">'+e.c+'</span><span class="et">'+e.t+'</span><span class="en">附议 '+e.n+'</span>';
+  d.addEventListener('click',function(){
+    e.n++;d.querySelector('.en').textContent='附议 '+e.n;showToast('已附议');
+  });
+  ears.appendChild(d);
+});
+
+/* 托付 */
+var tasks=$('tasks');
+TASKS.forEach(function(t){
+  var d=document.createElement('div');d.className='tcard'+(t.done?' tdone':'');
+  d.innerHTML='<h3>'+t.t+'</h3><p>'+t.d+'</p>'+
+    '<div class="tfoot"><span class="rw">'+t.rw+'</span><span class="tm">'+t.tm+'</span>'+
+    '<button class="ttake">'+(t.done?'已画押':'揭 榜')+'</button></div>';
+  var btn=d.querySelector('.ttake');
+  if(!t.done)btn.addEventListener('click',function(){
+    btn.classList.toggle('on');
+    btn.textContent=btn.classList.contains('on')?'已揭榜':'揭 榜';
+    showToast(btn.classList.contains('on')?'揭榜成功，快去履约':'已放回榜文');
+  });
+  tasks.appendChild(d);
+});
+
+/* Tab 切换 */
+var tabs=document.querySelectorAll('.tabs a');
+tabs.forEach(function(a){
+  a.addEventListener('click',function(){
+    tabs.forEach(function(x){x.classList.remove('on')});a.classList.add('on');
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
+    $(a.dataset.v).classList.add('on');
+    closeDetail();
+  });
+});
+
+/* 详情 */
+var detail=$('v-detail'),cur=null;
+function openNote(id){
+  var n=NOTES.find(function(x){return x.id===id});if(!n)return;
+  cur=n;
+  $('dTag').textContent=n.cat+' · 详阅';
+  $('dCat').textContent=n.cat;
+  var s=$('dSeal');s.textContent=n.seal;s.className='seal '+n.sealCls;
+  $('dPin').className='pin '+n.pin;
+  $('dTitle').textContent=n.title;
+  $('dWho').textContent=n.who;
+  $('dTime').textContent=n.time;
+  $('dTxt').innerHTML=n.txt.map(function(t){return '<p>'+t+'</p>'}).join('');
+  $('dUp').classList.remove('on');$('dUpN').textContent=n.up;
+  var k=$('dKnow');k.classList.remove('on');k.textContent='知道了';
+  renderEcho(n);
+  detail.classList.add('on');detail.scrollTop=0;
+}
+function renderEcho(n){
+  $('echoList').innerHTML=n.echo.map(function(c){
+    return '<div class="ecard"><div class="eh"><span class="eav">'+c.n.charAt(0)+'</span><b>'+c.n+'</b><i>'+c.time+'</i></div><p>'+c.t+'</p></div>';
+  }).join('');
+}
+function closeDetail(){detail.classList.remove('on')}
+$('backBtn').addEventListener('click',closeDetail);
+$('dUp').addEventListener('click',function(){
+  if(!cur)return;this.classList.toggle('on');
+  $('dUpN').textContent=cur.up+(this.classList.contains('on')?1:0);
+});
+$('dKnow').addEventListener('click',function(){
+  this.classList.toggle('on');
+  this.textContent=this.classList.contains('on')?'已知晓':'知道了';
+});
+function sendEcho(){
+  var v=$('echoIn').value.trim();if(!v||!cur)return;
+  cur.echo.push({n:'我',t:v,time:'刚刚'});
+  renderEcho(cur);$('echoIn').value='';showToast('回音已传');
+  var btn=document.querySelector('.note[data-id="'+cur.id+'"] .nfoot b');
+  if(btn)btn.textContent='回音 '+cur.echo.length;
+}
+$('echoSend').addEventListener('click',sendEcho);
+$('echoIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendEcho()});
+
+/* 张贴 */
+var sheet=$('sheet');
+$('fab').addEventListener('click',function(){sheet.classList.add('on')});
+$('sheetCancel').addEventListener('click',function(){sheet.classList.remove('on')});
+sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.classList.remove('on')});
+$('sheetCats').addEventListener('click',function(e){
+  var s=e.target.closest('span');if(!s)return;
+  this.querySelectorAll('span').forEach(function(x){x.classList.remove('on')});s.classList.add('on');
+});
+$('sheetOk').addEventListener('click',function(){
+  var title=$('sheetTitle').value.trim(),txt=$('sheetTxt').value.trim();
+  if(!title||!txt){showToast('题目与正文不可空缺');return}
+  var catEl=document.querySelector('#sheetCats span.on');
+  NOTES.unshift({
+    id:'n'+Date.now(),cat:catEl.dataset.c,seal:catEl.dataset.s,sealCls:'',
+    title:title,who:'柒栋 · 陈氏',time:'刚刚',up:0,pin:'',fresh:true,
+    txt:[txt],echo:[]
+  });
+  renderFeed();
+  $('sheetTitle').value='';$('sheetTxt').value='';
+  sheet.classList.remove('on');
+  tabs.forEach(function(x){x.classList.remove('on')});
+  document.querySelector('.tabs a[data-v="v-home"]').classList.add('on');
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
+  $('v-home').classList.add('on');
+  showToast('已张贴，众邻可见');
+});
+
+/* Toast */
+var toastTimer;
+function showToast(msg){
+  var t=$('toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on')},1800);
+}
+</script>
+</body>
+</html>
